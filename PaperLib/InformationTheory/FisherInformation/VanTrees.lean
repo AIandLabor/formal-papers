@@ -968,7 +968,16 @@ theorem exists_vanTrees_counterexample_without_boundary_zero :
       bayesFisherInfo μ f f' lp 0 1 + priorFisherInfo lp lp' 0 1 = 0 ∧
       ¬ ((∫ θ in (0 : ℝ)..1, lp θ * 1) ^ 2 ≤
           (∫ θ in (0 : ℝ)..1, lp θ * ∫ x, (T x - θ) ^ 2 * f x θ ∂μ) *
-            (bayesFisherInfo μ f f' lp 0 1 + priorFisherInfo lp lp' 0 1)) := by
+            (bayesFisherInfo μ f f' lp 0 1 + priorFisherInfo lp lp' 0 1)) ∧
+      (∀ x, ∀ θ ∈ Icc (0 : ℝ) 1, f x θ = 0 → f' x θ = 0) ∧
+      AEStronglyMeasurable (Function.uncurry f) (μ.prod (volume.restrict (Icc (0 : ℝ) 1))) ∧
+      AEStronglyMeasurable (Function.uncurry f') (μ.prod (volume.restrict (Icc (0 : ℝ) 1))) ∧
+      AEStronglyMeasurable T μ ∧
+      Integrable (fun p : ℝ × ℝ ↦ (T p.1 - p.2) ^ 2 * (f p.1 p.2 * lp p.2))
+        (μ.prod (volume.restrict (Icc (0 : ℝ) 1))) ∧
+      Integrable (fun p : ℝ × ℝ ↦ ((f' p.1 p.2) ^ 2 / f p.1 p.2) * lp p.2)
+        (μ.prod (volume.restrict (Icc (0 : ℝ) 1))) ∧
+      IntervalIntegrable (fun θ ↦ (lp' θ) ^ 2 / lp θ) volume 0 1 := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
   have hμ_prob : IsProbabilityMeasure μ := ⟨by simp [μ]⟩
   have hμ_one : ∫ _x : ℝ, (1 : ℝ) ∂μ = 1 := by simp [μ, Measure.real]
@@ -979,7 +988,18 @@ theorem exists_vanTrees_counterexample_without_boundary_zero :
     fun _ _ ↦ zero_le_one, fun θ _ ↦ hasDerivAt_const θ (1 : ℝ), fun _ _ _ ↦ rfl, by simp,
     fun _ _ _ ↦ zero_le_one, ae_of_all μ fun _ θ _ ↦ hasDerivAt_const θ (1 : ℝ),
     fun _ _ ↦ hμ_one, fun _ _ ↦ integral_zero ℝ ℝ, by rw [hbfi, hpfi, add_zero], ?_⟩
-  rw [hbfi, hpfi, add_zero, mul_zero]; simp
+  have h_mse : Integrable (fun p : ℝ × ℝ ↦ ((1 : ℝ) / 2 - p.2) ^ 2 * ((1 : ℝ) * 1))
+      (μ.prod (volume.restrict (Icc (0 : ℝ) 1))) := by
+    have hc : Continuous (fun θ : ℝ ↦ ((1 : ℝ) / 2 - θ) ^ 2) := by fun_prop
+    have := hμ_prob
+    have h := (integrable_const (1 : ℝ) (μ := μ)).mul_prod
+      (hc.integrableOn_Icc (μ := volume) (a := (0 : ℝ)) (b := 1))
+    simpa using h
+  refine ⟨?_, fun _ _ _ h ↦ (one_ne_zero h).elim, aestronglyMeasurable_const,
+    aestronglyMeasurable_const, aestronglyMeasurable_const, h_mse, ?_, ?_⟩
+  · rw [hbfi, hpfi, add_zero, mul_zero]; simp
+  · simp only [zero_pow two_ne_zero, zero_div, zero_mul]; exact integrable_zero _ _ _
+  · simp only [zero_pow two_ne_zero, zero_div]; exact intervalIntegrable_const
 
 end Witnesses
 
