@@ -2,6 +2,8 @@ module
 
 public import PaperLib.Combinatorics.ExtremalGraphTheory.Pancyclicity
 
+import TauCeti.Combinatorics.SimpleGraph.CycleGraph
+
 /-!
 # Vertex-Pancyclicity, Edge-Pancyclicity, and Separating Witnesses
 
@@ -130,18 +132,6 @@ theorem isPancyclicVertex_iff_exists_mem_support {V : Type*} [Fintype V]
     exact ⟨c.rotate v hv_supp, (c.isCycle_rotate hv_supp).mpr hc,
       (c.length_rotate v hv_supp).trans hlen⟩
 
-private lemma eq_add_one_or_eq_add_one_of_cycleGraph_adj {m : ℕ} [NeZero m] {a b : Fin m}
-    (h : (cycleGraph m).Adj a b) : b = a + 1 ∨ a = b + 1 := by
-  rcases cycleGraph_adj'.mp h with h1 | h1
-  · right
-    have hm1 : 1 < m := h1 ▸ (a - b).isLt
-    have hsub : a - b = 1 := Fin.ext (h1.trans (Nat.mod_eq_of_lt hm1).symm)
-    rw [sub_eq_iff_eq_add.mp hsub, add_comm]
-  · left
-    have hm1 : 1 < m := h1 ▸ (b - a).isLt
-    have hsub : b - a = 1 := Fin.ext (h1.trans (Nat.mod_eq_of_lt hm1).symm)
-    rw [sub_eq_iff_eq_add.mp hsub, add_comm]
-
 /-- A vertex `v` is pancyclic in `G` if and only if for every `3 ≤ m ≤ Fintype.card V` there
 exists an injective graph homomorphism `f : cycleGraph m →g G` whose range contains `v`. -/
 theorem isPancyclicVertex_iff_exists_cycleGraph_hom {V : Type*} [Fintype V]
@@ -172,7 +162,7 @@ theorem isPancyclicVertex_iff_exists_cycleGraph_hom {V : Type*} [Fintype V]
         rw [hi1]
         exact c.adj_getVert_succ (by omega)
     refine ⟨⟨fFun, fun {a b} hab ↦ ?_⟩, hf_inj, ⟨⟨0, by omega⟩, c.getVert_zero⟩⟩
-    rcases eq_add_one_or_eq_add_one_of_cycleGraph_adj hab with rfl | rfl
+    rcases TauCeti.eq_add_one_or_eq_add_one_of_cycleGraph_adj hab with rfl | rfl
     · exact hf_step a
     · exact (hf_step b).symm
   · intro hv
@@ -431,7 +421,7 @@ private lemma not_exists_three_walk_cycleGraph_four :
     ¬ ∃ (u : Fin 4) (c : (cycleGraph 4).Walk u u), c.length = 3 := by
   rintro ⟨u, c, hlen⟩
   have hpar : ∀ x y : Fin 4, (cycleGraph 4).Adj x y → x.val % 2 ≠ y.val % 2 := fun x y hadj ↦ by
-    rcases eq_add_one_or_eq_add_one_of_cycleGraph_adj hadj with rfl | rfl
+    rcases TauCeti.eq_add_one_or_eq_add_one_of_cycleGraph_adj hadj with rfl | rfl
     · rw [Fin.val_add, Fin.val_one']; omega
     · rw [Fin.val_add, Fin.val_one']; omega
   have h01 := hpar (c.getVert 0) (c.getVert 1) (c.adj_getVert_succ (by omega))
